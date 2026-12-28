@@ -5,7 +5,7 @@ An interactive 3D Tokyo-style portfolio for Aeiyan Khan. Ride a bicycle down a s
 ## Run
 
 ```bash
-npm install
+# no install needed: three.js is vendored in ./vendor
 python3 -m http.server 8765
 # open http://localhost:8765/ride.html
 ```
