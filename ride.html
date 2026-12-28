@@ -164,21 +164,66 @@
   #fbModal h3{font-size:22px}#fbModal input,#fbModal textarea{font:inherit;color:var(--ink);background:#ffffff12;border:1px solid var(--line);border-radius:var(--r-sm);padding:10px}
   #fbModal textarea{min-height:100px;resize:vertical}#fbModal .st{display:flex;gap:4px}#fbModal .st button{font-size:26px;background:none;border:0;color:#ffffff40;cursor:pointer}#fbModal .st button.on{color:#ffc700}
   #fbModal .row{display:flex;gap:8px;justify-content:flex-end}
-  #intro,#greet,#hud,#tod,#cam,#clock{display:none!important}
+  #intro,#greet,#clock{display:none!important}
   body:not(.started) #top,body:not(.started) #map,body:not(.started) #hint,body:not(.started) #credit{display:none}
   #talk{bottom:64px}body:not(.started) #talk{width:min(520px,92vw)}
+  #setpop{position:fixed;top:64px;right:18px;width:290px;padding:14px;border-radius:var(--r-lg);z-index:8;display:none;flex-direction:column;gap:12px}
+  #setpop.show{display:flex}#setpop h5{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:6px;font-weight:600}
+  #setpop .seg{background:#ffffff0d;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;padding:3px;display:flex;flex-wrap:wrap}
+  #setpop .cr{font-size:10px;color:var(--muted);opacity:.7}
+  #tod{display:flex!important}#setpop #tod{display:flex!important}
+  #cam{display:inline-block!important}
+  #credit,#hud{display:none!important}
+  body.inside #map,body.inside #plan{display:none!important}
+  #rhint span:nth-child(4){display:none}
+  #hint{transition:opacity 1.2s}#hint.fade{opacity:0}
+  #roomui{width:230px}
 </style>
 </head>
 <body>
+<div id="loader"><canvas id="ldSnow"></canvas><div class="ldbox"><div class="ldjp">東京 · PORTFOLIO</div><h1>Aeiyan Khan</h1><div class="ldbar"><i id="ldFill"></i><svg id="ldBike" viewBox="0 0 48 30" width="40" height="25"><g fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="21" r="7"/><circle cx="38" cy="21" r="7"/><path d="M10 21 18 8h10l10 13M18 8l7 13h-15M25 21l3-13M16 5h5M28 8l-1-4h5"/></g></svg></div><div class="ldrow"><span id="ldTxt">Warming up the engine</span><b id="ldPct">0%</b></div><p class="ldhint">Move your mouse — the snow follows you</p></div></div>
+<style>
+#loader{position:fixed;inset:0;z-index:1000;background:radial-gradient(circle at 50% 40%,#1a1d26,#0a0a0c);display:flex;align-items:center;justify-content:center;color:#f5f6f8;font-family:Inter,system-ui,sans-serif;transition:opacity .7s,visibility .7s}
+#loader.done{opacity:0;visibility:hidden;pointer-events:none}
+#ldSnow{position:absolute;inset:0;width:100%;height:100%}
+.ldbox{position:relative;width:min(340px,86vw);text-align:center}
+.ldjp{font-size:11px;letter-spacing:.3em;color:#0d99ff;font-weight:600}
+#loader h1{font-size:40px;letter-spacing:-.03em;margin:8px 0 34px}
+.ldbar{position:relative;height:4px;border-radius:4px;background:#ffffff22;margin:0 12px}
+.ldbar i{position:absolute;left:0;top:0;height:100%;width:0;border-radius:4px;background:#0d99ff}
+#ldBike{position:absolute;top:-23px;left:0;transform:translateX(-50%)}
+.ldrow{display:flex;justify-content:space-between;font-size:13px;color:#9aa0ab;margin:16px 12px 0}.ldrow b{color:#fff;font-variant-numeric:tabular-nums}
+.ldhint{font-size:12px;color:#6b7280;margin-top:34px}
+</style>
+<script>
+window.__LD={total:0,done:0};window.__ldDone=false;
+(function(){const L=window.__LD,fill=document.getElementById('ldFill'),bike=document.getElementById('ldBike'),pct=document.getElementById('ldPct'),txt=document.getElementById('ldTxt'),ld=document.getElementById('loader'),cv=document.getElementById('ldSnow'),c=cv.getContext('2d');
+ let shown=0,t0=performance.now(),mx=-999,my=-999,W,H,fl=[];
+ function rs(){W=cv.width=innerWidth;H=cv.height=innerHeight}rs();addEventListener('resize',rs);
+ for(let i=0;i<150;i++)fl.push({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:1+Math.random()*2.6,v:.3+Math.random()*.9,vx:0,p:Math.random()*6});
+ addEventListener('pointermove',e=>{mx=e.clientX;my=e.clientY});
+ function loop(){const real=L.total?L.done/L.total:0,el=performance.now()-t0,target=el<900?Math.min(real,.12):real;
+  shown+=(target-shown)*.06;if(real>=1&&el>1400)shown=Math.min(1,shown+.02);
+  const p=Math.min(1,shown);fill.style.width=p*100+'%';bike.style.left=p*100+'%';pct.textContent=Math.round(p*100)+'%';
+  txt.textContent=p<.2?'Warming up the engine':p<.5?'Loading my avatar':p<.8?'Building the street':p<.99?'Hanging the lanterns':'Ready';
+  c.clearRect(0,0,W,H);c.fillStyle='#fff';for(const f of fl){f.p+=.02;const dx=f.x-mx,dy=f.y-my,d=Math.hypot(dx,dy);if(d<130){const k=(130-d)/130;f.vx+=dx/d*k*1.2;f.y+=dy/d*k*2}
+   f.vx*=.92;f.x+=f.vx+Math.sin(f.p)*.3;f.y+=f.v;if(f.y>H+5){f.y=-5;f.x=Math.random()*W}if(f.x<-5)f.x=W+5;if(f.x>W+5)f.x=-5;c.globalAlpha=.35+f.r/5;c.beginPath();c.arc(f.x,f.y,f.r,0,7);c.fill()}
+  if(p>=.995&&real>=1){window.__ldDone=true;setTimeout(()=>{ld.classList.add('done');dispatchEvent(new Event('ld-done'));setTimeout(()=>ld.remove(),900)},350);return}
+  requestAnimationFrame(loop)}
+ loop()})();
+</script>
 <div id="top">
   <div id="brand" class="glass"><small>東京 · Project Manager · Senior Developer</small><b>Aeiyan Khan</b></div>
-  <div id="tools">
-    <div class="glass chip" id="clock">Tokyo · --:--</div>
-    <div class="glass seg" id="tod">
+  <div id="tools"><div class="glass seg"><button id="mapBtn">Map</button><button id="fbBtn">Feedback</button><button id="setBtn">Settings</button></div><button id="sndBtn" style="display:none">Sound: on</button><span id="clock" style="display:none"></span></div>
+</div>
+<div id="setpop" class="glass">
+ <div class="sg"><h5>Time of day</h5><div class="glass seg" id="tod">
       <button data-m="auto" class="on">Auto</button><button data-m="morning">Morning</button><button data-m="day">Day</button><button data-m="evening">Evening</button><button data-m="night">Night</button>
-    </div>
-    <div class="glass seg"><button id="cam">Camera: Chase</button><button id="fbBtn">Feedback</button><button id="sndBtn">Sound: on</button><button id="mapBtn">Map (M)</button></div>
-  </div>
+    </div></div>
+ <div class="sg"><h5>Sound</h5><div class="seg" id="sndSeg"><button data-v="1" class="on">On</button><button data-v="0">Off</button></div></div>
+ <div class="sg"><h5>Snow</h5><div class="seg" id="snowSeg"><button data-v="1" class="on">On</button><button data-v="0">Off</button></div></div>
+ <div class="sg"><h5>Camera</h5><div class="seg"><button id="cam">Chase</button></div></div>
+ <div class="cr">Music: Kevin MacLeod (incompetech.com), CC BY 4.0</div>
 </div>
 <div id="greet"><h1 id="gh">Good morning</h1><p id="gp">Hop on — I'm riding through Tokyo to show you my work. Tap a stop and I'll pull over.</p></div>
 <div id="hint"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / arrows ride · <kbd>Shift</kbd> boost · <kbd>C</kbd> camera · scroll zoom · slow down on a glowing ring to visit a stop</div>
@@ -543,7 +588,7 @@ const fujiMat=new THREE.MeshBasicMaterial({color:0x6b7fa8,fog:false}),capMat=new
 
 // ---------- project billboards ----------
 const imgCache={};
-function loadImg(src,cb){let e=imgCache[src];if(!e){e=imgCache[src]={im:new Image(),cbs:[],ok:false};e.im.onload=()=>{e.ok=true;e.cbs.splice(0).forEach(f=>f())};e.im.src=src}if(e.ok){cb&&cb()}else if(cb)e.cbs.push(cb);return e}
+function loadImg(src,cb){let e=imgCache[src];if(!e){__LD.total++;e=imgCache[src]={im:new Image(),cbs:[],ok:false};e.im.onload=()=>{e.ok=true;__LD.done++;e.cbs.splice(0).forEach(f=>f())};e.im.onerror=()=>{__LD.done++};e.im.src=src}if(e.ok){cb&&cb()}else if(cb)e.cbs.push(cb);return e}
 const getImg=src=>{const e=src&&imgCache[src];return e&&e.ok?e.im:null};
 const PROJECTS=[
  {t:'SentinelKids',tag:'Safety & EdTech · Samarix',tl:'Parent–child digital safety & device management',m:'Real-time alerts in under 200 ms',st:'Node.js · Socket.io · PostgreSQL · React Native · Flutter',c:'#5b6cff',img:'img/project-1.png',dom:'sentinelkids',role:'Led backend architecture and sprint delivery to production.',url:'https://aeiyankhan.vercel.app/work/sentinelkids'},
@@ -859,7 +904,7 @@ addEventListener('wheel',e=>{if(st.mode!=='stopped')st.zoom=THREE.MathUtils.clam
 const AVATAR_URL=new URLSearchParams(location.search).get('avatar')||'avatar.glb';
 let avatarMixer=null,avatarClip=null,avatarRoot=null;
 const procParts=[torso,head,hel,pack,...arms,...legs.flatMap(l=>[l.th,l.sh,l.shoe])];
-function loadAvatar(url,quiet){new GLTFLoader().load(url,gltf=>{
+function loadAvatar(url,quiet){if(quiet)__LD.total++;new GLTFLoader().load(url,gltf=>{if(quiet)__LD.done++;
  if(avatarRoot){rider.remove(avatarRoot);if(avatarMixer)avatarMixer.stopAllAction();avatarMixer=null}
  avatarRoot=gltf.scene;avatarRoot.position.set(0,.95,.27);avatarRoot.rotation.y=0;
  avatarRoot.traverse(o=>{if(o.isMesh){o.frustumCulled=false}});
@@ -868,7 +913,7 @@ function loadAvatar(url,quiet){new GLTFLoader().load(url,gltf=>{
   const clip=gltf.animations.find(a=>/ride|pedal|cycle/i.test(a.name))||gltf.animations[0];
   avatarClip=avatarMixer.clipAction(clip);avatarClip.play()}
  console.info('Custom avatar loaded:',url);
-},undefined,()=>{if(!quiet)console.warn('Could not load avatar',url)})}
+},undefined,()=>{if(quiet)__LD.done++;else console.warn('Could not load avatar',url)})}
 loadAvatar(AVATAR_URL,true);
 addEventListener('dragover',e=>e.preventDefault());
 addEventListener('drop',e=>{e.preventDefault();const f=[...e.dataTransfer.files].find(f=>/\.(glb|gltf)$/i.test(f.name));if(f)loadAvatar(URL.createObjectURL(f))});
@@ -879,7 +924,7 @@ SECTIONS.forEach((s,i)=>{const b=document.createElement('button');b.innerHTML=s.
  const d=document.createElement('i');d.style.left=((START_Z-s.z)/(START_Z-ROAD_END)*100)+'%';document.getElementById('track').appendChild(d)});
 document.querySelectorAll('#tod button').forEach(b=>b.onclick=()=>{mode=b.dataset.m;document.querySelectorAll('#tod button').forEach(x=>x.classList.toggle('on',x===b));updateGreeting();clockTick()});
 const camBtn=document.getElementById('cam');camBtn.onclick=cycleCam;
-function cycleCam(){camIdx=(camIdx+1)%cams.length;camBtn.textContent=' Camera: '+cams[camIdx]}
+function cycleCam(){camIdx=(camIdx+1)%cams.length;camBtn.textContent=cams[camIdx]}
 addEventListener('keydown',e=>{if(e.key==='c'||e.key==='C')cycleCam();if(e.key==='Escape'||e.key==='Enter')resume();if((e.key==='e'||e.key==='E')&&nearBoard>=0)openProject(nearBoard)});
 const intro=document.getElementById('intro');
 
@@ -924,7 +969,7 @@ function pluck(f,t0,v){if(AU.ctx)tone(f,t0,1.6,'triangle',v||.1)}
 AU.pluck=pluck;AU.sc=[293.66,329.63,392,440,493.88,587.33,659.25];
 function chord(){if(!AU.ctx||!AU.on)return;const t=AU.ctx.currentTime;[0,2,4].forEach((k,j)=>AU.pluck(AU.sc[k],t+j*.12,.1))}
 function toggleSound(){if(!AU.ctx){startAudio();return}AU.on=!AU.on;AU.master.gain.value=AU.on?.5:0;BGM.el.muted=!AU.on;const b=document.getElementById('sndBtn');if(b)b.textContent=AU.on?'Sound: on':'Sound: off'}
-document.getElementById('start').onclick=()=>{startAudio();bgmPlay(BGM_OUT[0]);intro.classList.add('gone');document.body.classList.add('started');st.mode='mounting';st.mountT=0;greet.classList.add('hide')};
+document.getElementById('start').onclick=()=>{startAudio();bgmPlay(BGM_OUT[0]);intro.classList.add('gone');document.body.classList.add('started');st.mode='manual';greet.classList.add('hide');if(wantTour){wantTour=false;setTimeout(startTour,900)}};
 function updateGreeting(){
  const p=period(),g={morning:['Good morning ','Fresh Tokyo air, light snowfall and an empty road. Ride with W A S D and stop at a glowing ring.'],
   day:['Good afternoon ','Bright streets and busy crossings. Ride with W A S D and stop at a glowing ring to visit a section.'],
@@ -1361,7 +1406,7 @@ function renderMissions(){const L=[['Meet Aeiyan',MS.meet],['Visit all 7 buildin
  mlist.innerHTML=L.map(([t,d,a])=>`<li class="${d?'done':''}">${t}${!d&&a?`<button data-a="${a}">Go</button>`:''}</li>`).join('')}
 mchip.onclick=()=>mcard.classList.toggle('show');
 mlist.onclick=e=>{const b=e.target.closest('button');if(!b)return;b.dataset.a==='openGithub'?openGithub():openFeedback()};
-setInterval(renderMissions,600);renderMissions();setTimeout(showTalk,700);
+setInterval(renderMissions,600);renderMissions();if(window.__ldDone)setTimeout(showTalk,300);else addEventListener('ld-done',()=>setTimeout(showTalk,400));
 const fbEl=document.getElementById('fbModal');let fbRate=0;
 const fbS=document.getElementById('fbStars');fbS.innerHTML=[1,2,3,4,5].map(n=>`<button data-n="${n}">★</button>`).join('');
 fbS.onclick=e=>{const b=e.target.closest('button');if(!b)return;fbRate=+b.dataset.n;[...fbS.children].forEach((c,i)=>c.classList.toggle('on',i<fbRate))};
@@ -1374,6 +1419,16 @@ document.getElementById('fbSend').onclick=()=>{const n=document.getElementById('
  if(st.mode==='inside'&&R.active===5){rooms[5].onEnter();buildRoomUI(5,rooms[5]);thanks()}
  else if(!R.busy&&st.mode!=='intro'&&st.mode!=='mounting'){teleportEnter(5);thanks()}};
 
+// ---------- settings ----------
+const setpop=document.getElementById('setpop');
+document.getElementById('setBtn').onclick=e=>{e.stopPropagation();setpop.classList.toggle('show')};
+addEventListener('pointerdown',e=>{if(setpop.classList.contains('show')&&!e.target.closest('#setpop,#setBtn'))setpop.classList.remove('show')});
+function setSound(v){if(!AU.ctx)startAudio();AU.on=v;AU.master.gain.value=v?.5:0;BGM.el.muted=!v;document.querySelectorAll('#sndSeg button').forEach(b=>b.classList.toggle('on',(b.dataset.v==='1')===v));const r=document.getElementById('rbSnd');if(r)r.textContent=v?'Sound: on':'Sound: off'}
+document.getElementById('sndSeg').onclick=e=>{const b=e.target.closest('button');if(b)setSound(b.dataset.v==='1')};
+document.getElementById('snowSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;petals.visible=b.dataset.v==='1';document.querySelectorAll('#snowSeg button').forEach(x=>x.classList.toggle('on',x===b))};
+document.getElementById('rbSnd').onclick=()=>setSound(!AU.on);
+setTimeout(()=>document.getElementById('hint').classList.add('fade'),14000);
+
 function frame(){
  const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
  stepTOD(dt);
@@ -1384,7 +1439,7 @@ function frame(){
  if(ride&&(up||down||left||right)&&st.mode!=='manual'){if(st.mode==='stopped')st.ignore=st.arrived;st.mode='manual';st.target=null;hidePanel();controls.enabled=false;SECTIONS.forEach(s=>s.b.classList.remove('on'))}
  // --- mount animation
  let standBlend=0;
- if(st.mode==='intro')standBlend=1;
+ if(st.mode==='intro')standBlend=0;
  if(st.mode==='mounting'){st.mountT+=dt;const e=ease(clamp(st.mountT/2.6,0,1));standBlend=1-e;
   if(st.mountT>=2.6){st.mode='manual';greet.classList.remove('hide');if(wantTour){wantTour=false;startTour()}}}
  const e1=1-standBlend;
@@ -1463,7 +1518,7 @@ function frame(){
  const bp=root.position;
  if(st.mode==='intro'){
   introAngle+=dt*.5;const sw=Math.sin(introAngle)*.12;
-  tmpP.set(bp.x-1.3+.35+sw,1.42,bp.z+.25-2.7);tmpL.set(bp.x-1.3,1.32,bp.z+.25);
+  tmpP.set(bp.x+.45+sw,1.5,bp.z-2.9);tmpL.set(bp.x,1.28,bp.z);
   camera.position.lerp(tmpP,1-Math.exp(-dt*3));lookAt.lerp(tmpL,1-Math.exp(-dt*3));camera.lookAt(lookAt);
   camera.fov+=(38-camera.fov)*.05;camera.filmOffset=0;camera.updateProjectionMatrix();
  }else if(st.mode==='stopped'){
@@ -1507,6 +1562,13 @@ function frame(){
  if(window.__cam){camera.position.set(...window.__cam.p);camera.lookAt(...window.__cam.l);camera.updateMatrixWorld()}
  renderer.render(scene,camera);requestAnimationFrame(frame);
 }
+// ---------- preload everything before revealing ----------
+['angular','docker','express','figma','firebase','flutter','gcp','git','github','gmail','instagram','java','jira','koa','kotlin','linkedin','mongodb','mysql','nestjs','nextjs','node','postgres','react','reactnative','redis','socketio','swift','tailwind','typescript','vercel','youtube'].forEach(k=>loadImg('img/icons/'+k+'.svg'));
+['neem.io','jayakhub.com','listr.live','samarix.com','saylaniwelfare.com','sehatkahani.com','siteflows.ai','villaumahshanti.com'].forEach(k=>loadImg('img/logos/'+k+'.png'));
+loadImg('img/mypic.png');
+{__LD.total++;const a=BGM.el;let d=0;const fin=()=>{if(!d){d=1;__LD.done++}};a.preload='auto';a.addEventListener('canplaythrough',fin,{once:true});a.addEventListener('error',fin,{once:true});setTimeout(fin,20000);a.src=BGM_OUT[0];a.load()}
+{__LD.total++;requestAnimationFrame(()=>requestAnimationFrame(()=>{__LD.done++}))}
+
 frame();
 </script>
 </body>
